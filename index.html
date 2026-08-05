@@ -908,7 +908,14 @@
           messages: apiMessages
         })
       });
-      if(!response.ok) throw new Error('bad status ' + response.status);
+      if(!response.ok){
+  let errBody = null;
+  try{ errBody = await response.json(); }catch(e){}
+  const msg = errBody && errBody.error
+    ? (typeof errBody.error === 'string' ? errBody.error : JSON.stringify(errBody.error))
+    : ('bad status ' + response.status);
+  throw new Error(msg);
+}
       const data = await response.json();
       const raw = (data.content || []).map(b => b.text || '').join('').trim();
       const parsed = extractJson(raw);
