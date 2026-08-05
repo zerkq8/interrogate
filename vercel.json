@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دفتر الملاحظات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #1f2a3c;
+    --ink-soft: #3a4a63;
+    --paper: #efe6cc;
+    --paper-dark: #e3d6b0;
+    --brass: #a9781f;
+    --brass-light: #c99a3a;
+    --teal: #3f6b63;
+    --red-wax: #8c3a3a;
+    --shadow: rgba(31,42,60,0.18);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html,body{
+    height:100%;
+  }
+
+  body{
+    background:
+      radial-gradient(ellipse at top right, #223046 0%, var(--ink) 55%, #101823 100%);
+    font-family:'Tajawal', sans-serif;
+    color: var(--ink);
+    min-height:100vh;
+    padding: 28px 16px 60px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+  }
+
+  .app{
+    max-width: 760px;
+    margin: 0 auto;
+    position:relative;
+    z-index:1;
+  }
+
+  /* ===== Header ===== */
+  header{
+    text-align:center;
+    margin-bottom: 30px;
+    color: var(--paper);
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    margin-bottom:6px;
+  }
+
+  .brand svg{ width:34px; height:34px; flex-shrink:0; }
+
+  h1{
+    font-family:'Aref Ruqaa', serif;
+    font-weight:700;
+    font-size: 2.6rem;
+    color: var(--paper);
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+
+  .clock{
+    font-size: 0.95rem;
+    color: var(--brass-light);
+    font-weight:500;
+    letter-spacing: 0.3px;
+  }
+
+  /* ===== Composer ===== */
+  .composer{
+    background: var(--paper);
+    border-radius: 4px 4px 14px 14px;
+    box-shadow: 0 18px 40px var(--shadow), 0 2px 0 rgba(255,255,255,0.4) inset;
+    position:relative;
+    padding: 22px 22px 18px;
+    margin-bottom: 34px;
+  }
+
+  .composer::before{
+    content:"";
+    position:absolute;
+    top:0; right:0; left:0;
+    height:10px;
+    border-radius: 4px 4px 0 0;
+    background: repeating-linear-gradient(90deg, var(--red-wax) 0 18px, transparent 18px 34px);
+    opacity:0.55;
+  }
+
+  .composer textarea{
+    width:100%;
+    min-height: 90px;
+    resize: vertical;
+    border:none;
+    background:transparent;
+    font-family:'Tajawal', sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: var(--ink);
+    outline:none;
+    background-image: repeating-linear-gradient(180deg, transparent 0, transparent 37px, rgba(31,42,60,0.14) 38px);
+    padding-top: 8px;
+  }
+
+  .composer textarea::placeholder{ color: rgba(31,42,60,0.42); }
+
+  .composer-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top: 10px;
+    gap: 10px;
+  }
+
+  .hint{ font-size:0.8rem; color: var(--ink-soft); opacity:0.75; }
+
+  .stamp-btn{
+    border:none;
+    cursor:pointer;
+    background: var(--brass);
+    color: var(--paper);
+    font-family:'Tajawal', sans-serif;
+    font-weight:700;
+    font-size: 0.95rem;
+    padding: 11px 26px;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(169,120,31,0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .stamp-btn:hover{ transform: translateY(-2px); box-shadow: 0 10px 22px rgba(169,120,31,0.55); background: var(--brass-light); }
+  .stamp-btn:active{ transform: translateY(0); }
+
+  /* ===== Search ===== */
+  .search-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 24px;
+    background: rgba(239,230,204,0.08);
+    border: 1px solid rgba(239,230,204,0.18);
+    border-radius: 999px;
+    padding: 10px 18px;
+  }
+
+  .search-row svg{ width:18px; height:18px; opacity:0.6; flex-shrink:0; }
+
+  .search-row input{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    color: var(--paper);
+    font-family:'Tajawal', sans-serif;
+    font-size: 0.95rem;
+  }
+
+  .search-row input::placeholder{ color: rgba(239,230,204,0.5); }
+
+  /* ===== Timeline ===== */
+  .timeline{
+    position:relative;
+    padding-right: 26px;
+  }
+
+  .timeline::before{
+    content:"";
+    position:absolute;
+    top:6px; bottom:6px; right:6px;
+    width:2px;
+    background: linear-gradient(180deg, var(--brass-light), rgba(201,154,58,0.05));
+    border-radius:2px;
+  }
+
+  .day-group{ margin-bottom: 30px; }
+
+  .day-label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+    position:relative;
+  }
+
+  .day-label::before{
+    content:"";
+    position:absolute;
+    right: -26px;
+    width:12px; height:12px;
+    border-radius:50%;
+    background: var(--brass-light);
+    box-shadow: 0 0 0 4px rgba(20,32,43,1), 0 0 0 5px var(--brass-light);
+  }
+
+  .day-label span{
+    font-family:'Aref Ruqaa', serif;
+    font-size: 1.3rem;
+    color: var(--paper);
+    font-weight:700;
+  }
+
+  .day-count{
+    font-size:0.75rem;
+    color: var(--teal);
+    background: rgba(63,107,99,0.25);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight:700;
+  }
+
+  /* ===== Note Card ===== */
+  .note{
+    background: var(--paper);
+    border-radius: 3px 12px 12px 3px;
+    padding: 16px 18px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 10px 22px var(--shadow);
+    position:relative;
+    border-right: 4px solid var(--teal);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    animation: rise 0.35s ease;
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(8px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .note:hover{ transform: translateX(-2px); box-shadow: 0 14px 28px var(--shadow); }
+
+  .note-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .time-badge{
+    flex-shrink:0;
+    font-size: 0.78rem;
+    font-weight:700;
+    color: var(--brass);
+    background: rgba(169,120,31,0.12);
+    border: 1px solid rgba(169,120,31,0.35);
+    border-radius: 999px;
+    padding: 3px 12px;
+    white-space:nowrap;
+  }
+
+  .note-text{
+    font-size: 1.02rem;
+    line-height: 1.85;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    flex:1;
+  }
+
+  .note-text.editing-area{
+    width:100%;
+    border:none;
+    outline:none;
+    background: rgba(31,42,60,0.04);
+    border-radius:6px;
+    padding:8px;
+    font-family:'Tajawal', sans-serif;
+    resize: vertical;
+    min-height: 70px;
+  }
+
+  .note-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .note-actions button{
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-family:'Tajawal', sans-serif;
+    font-size: 0.8rem;
+    font-weight:700;
+    color: var(--ink-soft);
+    opacity:0.7;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    padding: 4px 2px;
+    transition: opacity 0.15s ease, color 0.15s ease;
+  }
+
+  .note-actions button:hover{ opacity:1; }
+  .note-actions .delete-btn:hover{ color: var(--red-wax); }
+  .note-actions .edit-btn:hover{ color: var(--teal); }
+  .note-actions svg{ width:14px; height:14px; }
+
+  /* ===== Empty state ===== */
+  .empty{
+    text-align:center;
+    padding: 60px 20px;
+    color: rgba(239,230,204,0.55);
+  }
+
+  .empty svg{ width:52px; height:52px; opacity:0.4; margin-bottom:14px; }
+  .empty p{ font-size: 1rem; font-family:'Aref Ruqaa', serif; }
+  .empty span{ display:block; font-size:0.82rem; margin-top:6px; opacity:0.7; }
+
+  .loading{
+    text-align:center;
+    color: rgba(239,230,204,0.5);
+    padding: 40px;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 480px){
+    h1{ font-size: 2rem; }
+    .composer{ padding: 16px 14px 14px; }
+    .note{ padding: 13px 14px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#c99a3a" stroke-width="1.6"><path d="M4 4h13a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2-3-2V6a2 2 0 0 1 2-2z"/><line x1="7" y1="8" x2="15" y2="8"/><line x1="7" y1="11.5" x2="15" y2="11.5"/><line x1="7" y1="15" x2="12" y2="15"/></svg>
+      <h1>دفتر الملاحظات</h1>
+    </div>
+    <div class="clock" id="clock"></div>
+  </header>
+
+  <div class="composer">
+    <textarea id="noteInput" placeholder="اكتب ملاحظة جديدة هنا..."></textarea>
+    <div class="composer-footer">
+      <span class="hint">سيُسجَّل التاريخ والوقت تلقائياً</span>
+      <button class="stamp-btn" id="addBtn">إضافة الملاحظة</button>
+    </div>
+  </div>
+
+  <div class="search-row">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#efe6cc" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="searchInput" placeholder="ابحث في الملاحظات...">
+  </div>
+
+  <div id="content">
+    <div class="loading">جارِ تحميل الملاحظات...</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let notes = [];
+  let loaded = false;
+
+  const contentEl = document.getElementById('content');
+  const inputEl = document.getElementById('noteInput');
+  const addBtn = document.getElementById('addBtn');
+  const searchEl = document.getElementById('searchInput');
+  const clockEl = document.getElementById('clock');
+
+  function fmtClock(d){
+    return new Intl.DateTimeFormat('ar', {
+      calendar:'gregory', numberingSystem:'latn',
+      weekday:'long', year:'numeric', month:'long', day:'numeric',
+      hour:'2-digit', minute:'2-digit'
+    }).format(d);
+  }
+
+  function tickClock(){
+    clockEl.textContent = fmtClock(new Date());
+  }
+  tickClock();
+  setInterval(tickClock, 1000 * 30);
+
+  function dayKey(ts){
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+  }
+
+  function fmtDayLabel(ts){
+    return new Intl.DateTimeFormat('ar', {
+      calendar:'gregory', numberingSystem:'latn',
+      weekday:'long', year:'numeric', month:'long', day:'numeric'
+    }).format(new Date(ts));
+  }
+
+  function fmtTime(ts){
+    return new Intl.DateTimeFormat('ar', {
+      calendar:'gregory', numberingSystem:'latn',
+      hour:'2-digit', minute:'2-digit'
+    }).format(new Date(ts));
+  }
+
+  function uid(){
+    return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+
+  // ملاحظة: هذه النسخة تستخدم مصفوفة في الذاكرة لتخزين الملاحظات.
+  // إن كنت تشغّل هذا الملف داخل منصة تدعم window.storage (كما في Claude)
+  // فسيتم حفظ الملاحظات تلقائياً بين الجلسات. غير ذلك، ستُحفظ فقط أثناء
+  // فتح الصفحة الحالية.
+  const hasPersistentStorage = typeof window.storage !== 'undefined';
+
+  async function saveNotes(){
+    if(!hasPersistentStorage) return;
+    try{
+      await window.storage.set('notes-data', JSON.stringify(notes), false);
+    }catch(e){
+      console.error('تعذّر الحفظ', e);
+    }
+  }
+
+  async function loadNotes(){
+    if(hasPersistentStorage){
+      try{
+        const res = await window.storage.get('notes-data', false);
+        notes = res && res.value ? JSON.parse(res.value) : [];
+      }catch(e){
+        notes = [];
+      }
+    } else {
+      notes = [];
+    }
+    loaded = true;
+    render();
+  }
+
+  function escapeHtml(s){
+    const div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  function render(){
+    const query = searchEl.value.trim().toLowerCase();
+    let list = notes.slice().sort((a,b) => b.createdAt - a.createdAt);
+
+    if(query){
+      list = list.filter(n => n.text.toLowerCase().includes(query));
+    }
+
+    if(!loaded){
+      contentEl.innerHTML = '<div class="loading">جارِ تحميل الملاحظات...</div>';
+      return;
+    }
+
+    if(list.length === 0){
+      contentEl.innerHTML = `
+        <div class="empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4h13a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2-3-2V6a2 2 0 0 1 2-2z"/></svg>
+          <p>${query ? 'لا توجد نتائج مطابقة' : 'الدفتر فارغ حتى الآن'}</p>
+          <span>${query ? 'جرّب كلمات بحث أخرى' : 'ابدأ بكتابة أول ملاحظة في الأعلى'}</span>
+        </div>`;
+      return;
+    }
+
+    // group by day
+    const groups = [];
+    const map = {};
+    list.forEach(n => {
+      const k = dayKey(n.createdAt);
+      if(!map[k]){
+        map[k] = { key:k, ts:n.createdAt, items:[] };
+        groups.push(map[k]);
+      }
+      map[k].items.push(n);
+    });
+
+    let html = '<div class="timeline">';
+    groups.forEach(g => {
+      html += `<div class="day-group">
+        <div class="day-label">
+          <span>${fmtDayLabel(g.ts)}</span>
+          <span class="day-count">${g.items.length}</span>
+        </div>`;
+      g.items.forEach(n => {
+        html += `
+          <div class="note" data-id="${n.id}">
+            <div class="note-top">
+              <div class="note-text" id="text-${n.id}">${escapeHtml(n.text)}</div>
+              <div class="time-badge">${fmtTime(n.createdAt)}</div>
+            </div>
+            <div class="note-actions">
+              <button class="edit-btn" data-action="edit" data-id="${n.id}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                تعديل
+              </button>
+              <button class="delete-btn" data-action="delete" data-id="${n.id}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                حذف
+              </button>
+            </div>
+          </div>`;
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+    contentEl.innerHTML = html;
+  }
+
+  async function addNote(){
+    const text = inputEl.value.trim();
+    if(!text) return;
+    notes.push({ id: uid(), text: text, createdAt: Date.now() });
+    inputEl.value = '';
+    render();
+    await saveNotes();
+  }
+
+  addBtn.addEventListener('click', addNote);
+  inputEl.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){
+      e.preventDefault();
+      addNote();
+    }
+  });
+
+  searchEl.addEventListener('input', render);
+
+  contentEl.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if(!btn) return;
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+
+    if(action === 'delete'){
+      notes = notes.filter(n => n.id !== id);
+      render();
+      await saveNotes();
+    }
+
+    if(action === 'edit'){
+      const note = notes.find(n => n.id === id);
+      if(!note) return;
+      const textDiv = document.getElementById('text-' + id);
+      if(!textDiv) return;
+
+      if(textDiv.tagName.toLowerCase() === 'div'){
+        const ta = document.createElement('textarea');
+        ta.className = 'note-text editing-area';
+        ta.id = 'text-' + id;
+        ta.value = note.text;
+        textDiv.replaceWith(ta);
+        ta.focus();
+        btn.innerHTML = 'حفظ';
+        btn.dataset.action = 'save';
+      }
+    }
+
+    if(action === 'save'){
+      const note = notes.find(n => n.id === id);
+      const ta = document.getElementById('text-' + id);
+      if(note && ta){
+        const newText = ta.value.trim();
+        if(newText){ note.text = newText; }
+        await saveNotes();
+      }
+      render();
+    }
+  });
+
+  loadNotes();
+})();
+</script>
+</body>
+</html>
