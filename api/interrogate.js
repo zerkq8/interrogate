@@ -7,8 +7,6 @@ module.exports = async function handler(req, res) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
 
   if (!apiKey) {
-    // تشخيص مؤقت: يعرض أسماء متغيرات البيئة المشابهة الموجودة فعلياً
-    // (بدون كشف أي قيم) لمعرفة سبب عدم القراءة.
     const similarVars = Object.keys(process.env).filter(k => k.toUpperCase().includes('ANTHROP'));
     res.status(500).json({
       error: 'ANTHROPIC_API_KEY غير مضبوط في إعدادات المشروع على Vercel.',
