@@ -1,7 +1,3 @@
-// دالة Vercel Serverless — تحلّ محل server.js عند النشر على Vercel.
-// Vercel يكتشف أي ملف داخل مجلد /api تلقائياً ويحوّله إلى نقطة نهاية (endpoint)
-// بنفس اسم الملف، أي أن هذا الملف سيعمل تلقائياً على المسار: /api/interrogate
-
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -9,8 +5,16 @@ module.exports = async function handler(req, res) {
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
+
   if (!apiKey) {
-    res.status(500).json({ error: 'ANTHROPIC_API_KEY غير مضبوط في إعدادات المشروع على Vercel.' });
+    // تشخيص مؤقت: يعرض أسماء متغيرات البيئة المشابهة الموجودة فعلياً
+    // (بدون كشف أي قيم) لمعرفة سبب عدم القراءة.
+    const similarVars = Object.keys(process.env).filter(k => k.toUpperCase().includes('ANTHROP'));
+    res.status(500).json({
+      error: 'ANTHROPIC_API_KEY غير مضبوط في إعدادات المشروع على Vercel.',
+      debug_similar_env_names_found: similarVars,
+      debug_total_env_vars_count: Object.keys(process.env).length
+    });
     return;
   }
 
