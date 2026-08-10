@@ -158,6 +158,23 @@
 </div>
 
 <script>
+/* ---------- جلب آمن: يشرح الخطأ بدل رسالة المتصفح الغامضة ---------- */
+async function getJSON(url){
+  let res;
+  try { res = await fetch(url); }
+  catch { throw new Error('لا يوجد اتصال بالخادم. تأكد أن الموقع منشور ويعمل.'); }
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); }
+  catch {
+    throw new Error(res.status === 404
+      ? 'المسار ' + url + ' غير موجود (404). دوال api/ لم تُنشر — تأكد أن مجلد api موجود في المستودع وأعد النشر.'
+      : 'الخادم رجّع صفحة بدل بيانات (كود ' + res.status + '). راجع سجلات Vercel.');
+  }
+  if(!res.ok) throw new Error(data.error || ('خطأ ' + res.status));
+  return data;
+}
+
 const $ = s => document.querySelector(s);
 let currentId = null, timer = null;
 
@@ -188,12 +205,10 @@ function fmtDur(a,b){
 /* ---------- القائمة ---------- */
 async function loadTop(){
   try{
-    const r = await fetch('/api/top');
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error || 'تعذّر الجلب');
+    const d = await getJSON('/api/top');
     renderList(d.traders, 'الأفضل خلال 30 يوماً');
   }catch(e){
-    $('#list').innerHTML = `<div class="error">${e.message}</div>`;
+    $('#list').innerHTML = `<div class="error">${e.message}<br><a href="/api/debug" target="_blank" style="color:inherit">افتح صفحة التشخيص ←</a></div>`;
     $('#listMeta').textContent = 'متوقف';
   }
 }
@@ -203,9 +218,7 @@ async function search(){
   if(!q) return loadTop();
   $('#list').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
   try{
-    const r = await fetch('/api/search?q=' + encodeURIComponent(q));
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error || 'تعذّر البحث');
+    const d = await getJSON('/api/search?q=' + encodeURIComponent(q));
     if(!d.traders.length){
       $('#listTitle').textContent = 'نتائج البحث';
       $('#list').innerHTML = '<div class="empty">ما فيه متداول بهذا الاسم. جرّب جزءاً من الاسم فقط.</div>';
@@ -245,9 +258,7 @@ async function selectTrader(id, quiet){
   if(!quiet) $('#detail').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
 
   try{
-    const r = await fetch('/api/trader/' + encodeURIComponent(id));
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error || 'تعذّر الجلب');
+    const d = await getJSON('/api/trader/' + encodeURIComponent(id));
     renderDetail(d);
   }catch(e){
     $('#detail').innerHTML = `<div class="error">${e.message}</div>`;
